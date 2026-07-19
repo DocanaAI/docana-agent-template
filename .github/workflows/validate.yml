@@ -1,0 +1,32 @@
+name: Validate agent specs
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Docana CLI
+        run: npm install -g @docana/cli
+
+      - name: Validate manifest entities
+        env:
+          DOCANA_API_URL: ${{ secrets.DOCANA_API_URL }}
+          DOCANA_API_KEY: ${{ secrets.DOCANA_API_KEY }}
+        run: docana validate "*"
+
+      # Optional: run evals against a dev application before merging.
+      # - name: Run evals
+      #   env:
+      #     DOCANA_API_URL: ${{ secrets.DOCANA_API_URL }}
+      #     DOCANA_API_KEY: ${{ secrets.DOCANA_API_KEY }}
+      #   run: docana agents eval agents/main.agent.json -e "evals/*.json" -a <dev-application-id>

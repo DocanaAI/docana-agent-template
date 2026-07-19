@@ -1,0 +1,19 @@
+{
+  "name": "Stays concise and offers follow-up",
+  "description": "The agent answers briefly and ends by offering more help, as its instructions require.",
+  "enabled": true,
+  "evalSpec": {
+    "steps": [
+      {
+        "type": "user",
+        "text": "What are your support hours?"
+      },
+      {
+        "type": "smartAssertion",
+        "expectedOutput": "A short answer (a few sentences at most) that addresses the question and ends by asking if there is anything else to help with. If the agent doesn't know the hours, it says so instead of inventing them.",
+        "evaluationCriteria": "The response is concise, does not fabricate facts, and closes by offering further help.",
+        "minScore": 7
+      }
+    ]
+  }
+}

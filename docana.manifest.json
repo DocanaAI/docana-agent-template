@@ -1,0 +1,25 @@
+{
+  "apiVersion": "docana/v1",
+  "project": {
+    "name": "my-docana-project",
+    "applicationId": 0
+  },
+  "defaults": {
+    "target": "main"
+  },
+  "targets": {
+    "main": {
+      "entities": ["agent:main"]
+    }
+  },
+  "entities": {
+    "agent:main": {
+      "type": "agent",
+      "source": "agents/main.agent.json",
+      "agent": {
+        "pullEvalDir": "evals",
+        "pushEvalFiles": ["evals/*.json"]
+      }
+    }
+  }
+}

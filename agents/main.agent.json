@@ -1,0 +1,33 @@
+{
+  "exportVersion": 1,
+  "agent": {
+    "spec": {
+      "version": "2.0",
+      "name": "Support Agent",
+      "prompt": "You are a friendly support assistant for Acme Corp. Answer questions clearly and concisely. If you don't know the answer, say so instead of guessing.",
+      "workflow": {
+        "toolName": "run_workflow",
+        "toolDescription": "Answers the user's support question.",
+        "entryPoints": [{ "nodeId": "answer" }],
+        "nodes": [
+          {
+            "id": "answer",
+            "type": "action",
+            "label": "Answer the question",
+            "actionType": "INSTRUCTIONS",
+            "mode": "sync",
+            "config": {
+              "instructions": "Answer the user's question. Be concise: two or three sentences unless they ask for detail. Always end by asking if there is anything else you can help with."
+            },
+            "transition": [{ "to": { "nodeId": "end" } }]
+          },
+          {
+            "id": "end",
+            "type": "end"
+          }
+        ]
+      }
+    }
+  },
+  "subAgents": []
+}

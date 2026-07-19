@@ -1,0 +1,12 @@
+# Credentials — never commit these
+.env
+.env.*
+!.env.example
+
+# Editor and OS noise
+.DS_Store
+node_modules/
+
+# Local backups of specs
+*.bak
+*.bak.*
