@@ -33,7 +33,9 @@ Only suggest `--publish` (promote to the live version users talk to) when the hu
 ## Safety Rules
 
 - **Never push to a production application to test something.** Iterate against a dev application (`--app-id` or a dev manifest) and let the human decide when production gets the change.
-- **Never commit credentials.** `DOCANA_API_KEY` lives in `.env` (gitignored) or the environment, never in specs or the manifest.
+- **Never commit credentials.** `DOCANA_API_KEY` lives in `.env` (gitignored) or the environment, never in specs or the manifest. Agent secrets (provider API keys) belong in Docana **application environments** (`docana app <id> envs ...`), referenced from specs as `{{env.KEY}}`.
+- **Never commit `metadata.environmentId`** in a spec. Environment IDs are per-application; a foreign ID makes every `{{env.*}}` resolve to empty, silently. Pushes that omit it preserve the deployed agent's existing environment.
+- **`envs update` replaces the entire variable set** — re-send every variable, don't send just the changed one.
 - **Don't invent spec fields.** If validation fails, re-read the schema; the API's error messages name the offending path.
 - **Preserve `remoteId`s** in the manifest — losing one disconnects a file from its deployed agent, and the next push creates a duplicate.
 
@@ -42,6 +44,7 @@ Only suggest `--publish` (promote to the live version users talk to) when the hu
 ```bash
 docana whoami                        # check credentials and target environment
 docana applications list             # find application IDs
+docana app <id> envs ls              # environments (variables/secrets) in the application
 docana agents list                   # agents in the application
 docana agents pull <id> -o file.json # bring a remote agent down to a file
 docana agents run agents/main.agent.json "hello"   # run a local spec once, streamed

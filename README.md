@@ -69,6 +69,45 @@ You can also run a spec against an eval directly, without pushing first:
 docana agents eval agents/main.agent.json -e evals/eval-stays-concise.json
 ```
 
+## Secrets and Environment Variables
+
+Agents call external APIs, and those API keys can't live in this repo. Docana solves this with **environments**: each application holds named sets of variables, stored encrypted on the server. Your specs reference variables by name; the values never touch git.
+
+Manage them with the CLI (`docana app <application-id> envs ...`):
+
+```bash
+docana app 42 envs ls                                  # list environments
+docana app 42 envs create -n production \
+  -v EXA_API_KEY=xxx -v BRAVE_API_KEY=yyy              # create with variables
+docana app 42 envs update <env-id> --variables-json '{"EXA_API_KEY":"zzz"}'
+docana app 42 envs show <env-id>                       # prints VALUES — careful in shared terminals
+docana app 42 envs rm <env-id> -y
+```
+
+> **Careful: `envs update` replaces the whole variable set.** To change one key, pass all of them again (`-v` per variable, or `--variables-json` with the complete object).
+
+In your agent spec, read variables with `{{env.KEY}}` — it works in any interpolated field (instructions, webhook URLs and headers, decision prompts):
+
+```json
+{
+  "id": "screen-supplier",
+  "type": "action",
+  "actionType": "WEBHOOK",
+  "config": {
+    "url": "https://api.example.com/search",
+    "headers": { "Authorization": "Bearer {{env.EXA_API_KEY}}" }
+  }
+}
+```
+
+**Connecting the agent to an environment.** The link is `metadata.environmentId` in the spec — but **don't commit it**. Environment IDs are per-application, so a spec carrying your dev application's environment ID pushed to production points at an environment that doesn't exist there, and every `{{env.*}}` silently resolves to empty (the only signal is a warning in Docana's server logs). Instead:
+
+1. Create the environment in each application (same variable names, that application's values).
+2. Attach it to the agent once — pick it in the agent builder, or do a one-time push with `metadata.environmentId` set and then remove the field from the file.
+3. Commit specs **without** `environmentId`. When a push updates an existing agent and the spec doesn't carry an environment, Docana keeps the one the deployed agent already has — so the same committed file works against dev and production, each with its own values.
+
+The `.env` file in this repo is only for **CLI credentials** (`DOCANA_API_KEY`). Agent secrets belong in Docana environments, never in the repo.
+
 ## Working with More Agents
 
 Add an entry per agent (or [routine](https://docs.docana.com/agents/routines)) under `entities`, and group the ones you deploy together under `targets`:
@@ -96,7 +135,7 @@ Full manifest reference: [Agent Projects](https://docs.docana.com/developer/agen
 
 ## Multiple Environments
 
-Keep one manifest per environment side by side — same sources, different application and `remoteId`s:
+Keep one manifest per environment side by side — same sources, different application and `remoteId`s (and each application carrying its own Docana environment with that stage's secrets, per the section above):
 
 ```bash
 docana push -y                                    # dev (docana.manifest.json)
