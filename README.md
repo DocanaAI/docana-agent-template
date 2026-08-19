@@ -61,12 +61,14 @@ Test changes in a **non-production application** first. Point `project.applicati
 
 ## Evals: Tests for Your Agent
 
-Files in `evals/` travel with the agent: `docana push` uploads every file matching `evals/*.json` into the agent's test registry, and `docana pull` writes the registry back to disk. Add a file per scenario you never want to break — see `evals/eval-stays-concise.json` for the shape.
+Files in `evals/` travel with the agent: `docana push` uploads every file matching `evals/**/eval-*.json` into the agent's test registry, and `docana pull` writes the registry back to disk. Subfolders become folders in the platform's eval registry, so organize by capability. Add a file per scenario you never want to break — see `evals/tone/eval-stays-concise.json` for the shape.
+
+Agents are stochastic, so one green run proves little. The example sets `"repeats": 3` and `"minPassRate": 1` at the top of `evalSpec`: the conversation runs 3 times and all 3 must pass. Set `"advisory": true` on cases for capabilities that don't exist yet — they run and report but never fail the suite.
 
 You can also run a spec against an eval directly, without pushing first:
 
 ```bash
-docana agents eval agents/main.agent.json -e evals/eval-stays-concise.json
+docana agents eval agents/main.agent.json -e 'evals/**/eval-*.json'
 ```
 
 ## Secrets and Environment Variables

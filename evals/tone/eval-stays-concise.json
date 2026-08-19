@@ -3,6 +3,8 @@
   "description": "The agent answers briefly and ends by offering more help, as its instructions require.",
   "enabled": true,
   "evalSpec": {
+    "repeats": 3,
+    "minPassRate": 1,
     "steps": [
       {
         "type": "user",

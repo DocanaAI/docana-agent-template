@@ -17,7 +17,10 @@ docana agents eval-schema > /tmp/eval-schema.json    # eval spec JSON Schema
 Key facts about the file shapes:
 
 - Agent files (`agents/*.agent.json`) are **export payloads**: `{ "exportVersion": 1, "agent": { "spec": { ... } }, "subAgents": [] }`. The spec itself lives at `.agent.spec`.
-- Eval files (`evals/*.json`) are registry entries: `{ "name", "description", "enabled", "evalSpec": { "steps": [...] } }`. Steps alternate `user` messages and assertions (e.g. `smartAssertion` with `expectedOutput`, `evaluationCriteria`, `minScore`).
+- Eval files (`evals/**/eval-*.json`) are registry entries: `{ "name", "description", "enabled", "evalSpec": { "steps": [...] } }`. Subfolders map to folders in the platform's eval registry; the envelope may also carry `folderPath`, `tags`, and `metadata` (put provenance in `metadata.sources`, a list of `{ threadId, executionId, url, label }` pointing at the conversations the eval came from).
+- Steps alternate `user` messages and assertions: `smartAssertion` (judge scores the reply against `expectedOutput`, `evaluationCriteria`, `minScore`), `nodeAssertion` (a workflow node executed, or did not: `count: 0`), and `conversationAssertion` (the turn produced a visible reply, or deliberately none).
+- Mock webhooks with `evalSpec.nodeMocks` (`{ "<nodeId>": { "type": "webhook", "mode": "staticResponse", "response": { "status", "body" } } }`) so runs never hit real systems; `mode: "sequence"` answers each call in order, and `{ "noResponse": true }` simulates an unanswered call, which routes differently from a 5xx.
+- Reliability lives at the top of `evalSpec`: `repeats` (run the whole conversation N times), `minPassRate` (fraction that must pass; 1 = all), `advisory: true` (runs and reports, never fails the suite). One green run of a stochastic agent proves little — prefer `repeats: 3` with `minPassRate: 1`.
 - `docana.manifest.json` maps entity keys (`agent:main`) to source files and remote IDs. See the [manifest reference](https://docs.docana.com/developer/agent-projects).
 
 ## Design Rules
